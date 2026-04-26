@@ -1,0 +1,325 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<div class="dash-header">
+  <div class="dash-greeting">
+    <h2>Welcome back, {{ user.name|default:"Bharath" }}! 👋</h2>
+    <p>Stay consistent and keep your attendance up.</p>
+  </div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon green"><i class="ph ph-calendar-check"></i></div>
+    <div class="stat-info">
+      <div class="stat-label">Overall Attendance</div>
+      <div class="stat-value">82.45%</div>
+      <div class="stat-sub success">Good Standing</div>
+    </div>
+  </div>
+  
+  <div class="stat-card">
+    <div class="stat-icon blue"><i class="ph ph-clipboard-text"></i></div>
+    <div class="stat-info">
+      <div class="stat-label">Classes Attended</div>
+      <div class="stat-value">142</div>
+      <div class="stat-sub muted">Out of 172</div>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon purple"><i class="ph ph-books"></i></div>
+    <div class="stat-info">
+      <div class="stat-label">Subjects Enrolled</div>
+      <div class="stat-value">6</div>
+      <div class="stat-sub muted">This Semester</div>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon orange"><i class="ph ph-calendar-star"></i></div>
+    <div class="stat-info">
+      <div class="stat-label">Current Streak</div>
+      <div class="stat-value">7 Days</div>
+      <div class="stat-sub success">Great going!</div>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon red"><i class="ph ph-warning-circle"></i></div>
+    <div class="stat-info">
+      <div class="stat-label">Attendance Alerts</div>
+      <div class="stat-value">1</div>
+      <div class="stat-sub danger">View Details</div>
+    </div>
+  </div>
+</div>
+
+<div class="middle-grid">
+  <div class="dash-box">
+    <div class="box-header">
+      <h3 class="box-title">Attendance Overview</h3>
+      <select class="box-select">
+        <option>This Semester</option>
+      </select>
+    </div>
+    <canvas id="attendanceChart" style="width: 100%; height: 220px;"></canvas>
+  </div>
+
+  <div class="dash-box">
+    <div class="box-header">
+      <h3 class="box-title">Quick Actions</h3>
+    </div>
+    <div class="quick-actions">
+      <a href="#" class="action-btn ab-green">
+        <i class="ph ph-file-plus"></i>
+        <span>Mark Attendance</span>
+      </a>
+      <a href="#" class="action-btn ab-blue">
+        <i class="ph ph-calendar-check"></i>
+        <span>View Attendance</span>
+      </a>
+      <a href="#" class="action-btn ab-orange">
+        <i class="ph ph-calendar-blank"></i>
+        <span>Academic Calendar</span>
+      </a>
+      <a href="#" class="action-btn ab-purple">
+        <i class="ph ph-file-text"></i>
+        <span>View Notices</span>
+      </a>
+      <a href="#" class="action-btn ab-red">
+        <i class="ph ph-book-open"></i>
+        <span>Curricular Activities</span>
+      </a>
+      <a href="#" class="action-btn ab-indigo">
+        <i class="ph ph-download-simple"></i>
+        <span>Download Report</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="dash-box">
+    <div class="box-header">
+      <h3 class="box-title">Calendar</h3>
+    </div>
+    <div class="cal-header">
+      <i class="ph ph-caret-left" style="cursor: pointer; color: #94a3b8;"></i>
+      <span>May 2024</span>
+      <i class="ph ph-caret-right" style="cursor: pointer; color: #94a3b8;"></i>
+    </div>
+    <div class="cal-grid">
+      <div class="cal-day-name">Sun</div><div class="cal-day-name">Mon</div><div class="cal-day-name">Tue</div><div class="cal-day-name">Wed</div><div class="cal-day-name">Thu</div><div class="cal-day-name">Fri</div><div class="cal-day-name">Sat</div>
+      
+      <div class="cal-day muted">28</div><div class="cal-day muted">29</div><div class="cal-day muted">30</div>
+      <div class="cal-day">1</div><div class="cal-day">2</div><div class="cal-day">3</div><div class="cal-day">4</div>
+      <div class="cal-day">5</div><div class="cal-day">6</div><div class="cal-day">7</div><div class="cal-day">8</div><div class="cal-day">9</div><div class="cal-day">10</div><div class="cal-day">11</div>
+      <div class="cal-day">12</div><div class="cal-day">13</div><div class="cal-day">14</div><div class="cal-day">15</div><div class="cal-day dot">16</div><div class="cal-day active">17</div><div class="cal-day">18</div>
+      <div class="cal-day">19</div><div class="cal-day">20</div><div class="cal-day">21</div><div class="cal-day">22</div><div class="cal-day">23</div><div class="cal-day">24</div><div class="cal-day">25</div>
+      <div class="cal-day">26</div><div class="cal-day">27</div><div class="cal-day">28</div><div class="cal-day">29</div><div class="cal-day">30</div><div class="cal-day">31</div><div class="cal-day muted">1</div>
+    </div>
+    <div class="cal-footer">
+      <div><span class="cf-dot"></span> DBMS Lab</div>
+      <div>10:00 AM - 01:00 PM</div>
+      <div>Lab - 3</div>
+    </div>
+  </div>
+</div>
+
+<div class="bottom-grid">
+  <div class="dash-box">
+    <div class="box-header">
+      <h3 class="box-title">Notices</h3>
+      <a href="#" class="view-all">View All</a>
+    </div>
+    <div class="list-item">
+      <div class="li-icon ab-blue"><i class="ph ph-megaphone"></i></div>
+      <div class="li-content">
+        <div style="display: flex; justify-content: space-between;">
+          <div class="li-title">Internal Assessment Schedule</div>
+          <div class="li-date">24 May 2024</div>
+        </div>
+        <div class="li-desc">II Internal Assessment Timetable is published.</div>
+      </div>
+    </div>
+    <div class="list-item">
+      <div class="li-icon ab-orange"><i class="ph ph-users"></i></div>
+      <div class="li-content">
+        <div style="display: flex; justify-content: space-between;">
+          <div class="li-title">Department Meeting</div>
+          <div class="li-date">20 May 2024</div>
+        </div>
+        <div class="li-desc">All students are informed about the department meeting on 28th May.</div>
+      </div>
+    </div>
+    <div class="list-item">
+      <div class="li-icon ab-green"><i class="ph ph-megaphone"></i></div>
+      <div class="li-content">
+        <div style="display: flex; justify-content: space-between;">
+          <div class="li-title">Workshop on AI</div>
+          <div class="li-date">18 May 2024</div>
+        </div>
+        <div class="li-desc">A workshop on "AI & ML" is organized on 30th May.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dash-box">
+    <div class="box-header">
+      <h3 class="box-title">Curricular Activities</h3>
+      <a href="#" class="view-all">View All</a>
+    </div>
+    <div class="list-item">
+      <div class="li-icon ab-purple"><i class="ph ph-calendar-check"></i></div>
+      <div class="li-content">
+        <div style="display: flex; justify-content: space-between;">
+          <div class="li-title">Technical Talk on Cyber Security</div>
+          <div class="li-date">10 May 2024</div>
+        </div>
+        <div class="li-desc">Organized by CSE Department</div>
+      </div>
+    </div>
+    <div class="list-item">
+      <div class="li-icon ab-orange"><i class="ph ph-trophy"></i></div>
+      <div class="li-content">
+        <div style="display: flex; justify-content: space-between;">
+          <div class="li-title">Coding Contest</div>
+          <div class="li-date">05 May 2024</div>
+        </div>
+        <div class="li-desc">CodeExplore 2K24</div>
+      </div>
+    </div>
+    <div class="list-item">
+      <div class="li-icon ab-green"><i class="ph ph-file-text"></i></div>
+      <div class="li-content">
+        <div style="display: flex; justify-content: space-between;">
+          <div class="li-title">Project Expo</div>
+          <div class="li-date">28 Apr 2024</div>
+        </div>
+        <div class="li-desc">Mini Project Expo 2K24</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dash-box">
+    <div class="box-header">
+      <h3 class="box-title">Attendance by Subject</h3>
+      <a href="#" class="view-all">View All</a>
+    </div>
+    
+    <div class="subject-progress">
+      <div class="sp-header"><span>DBMS (CS501)</span> <span>88%</span></div>
+      <div class="sp-bar-bg"><div class="sp-bar-fill" style="width: 88%; background: #22c55e;"></div></div>
+    </div>
+    <div class="subject-progress">
+      <div class="sp-header"><span>Operating Systems (CS502)</span> <span>82%</span></div>
+      <div class="sp-bar-bg"><div class="sp-bar-fill" style="width: 82%; background: #22c55e;"></div></div>
+    </div>
+    <div class="subject-progress">
+      <div class="sp-header"><span>Computer Networks (CS503)</span> <span>78%</span></div>
+      <div class="sp-bar-bg"><div class="sp-bar-fill" style="width: 78%; background: #f97316;"></div></div>
+    </div>
+    <div class="subject-progress">
+      <div class="sp-header"><span>Software Engineering (CS504)</span> <span>85%</span></div>
+      <div class="sp-bar-bg"><div class="sp-bar-fill" style="width: 85%; background: #22c55e;"></div></div>
+    </div>
+    <div class="subject-progress">
+      <div class="sp-header"><span>Web Technology (CS505)</span> <span>80%</span></div>
+      <div class="sp-bar-bg"><div class="sp-bar-fill" style="width: 80%; background: #22c55e;"></div></div>
+    </div>
+    <div class="subject-progress">
+      <div class="sp-header"><span>Python Programming (CS506)</span> <span>88%</span></div>
+      <div class="sp-bar-bg"><div class="sp-bar-fill" style="width: 88%; background: #22c55e;"></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="dash-alert">
+  <div class="da-left">
+    <div class="da-icon"><i class="ph ph-warning"></i></div>
+    <div class="da-text">
+      <strong>You are below the required attendance in 1 subject.</strong>
+      <span>Please try to improve your attendance to maintain 75% and avoid any action.</span>
+    </div>
+  </div>
+  <button class="da-btn">View Details</button>
+</div>
+
+<script>
+  // Chart.js implementation for the Attendance Overview graph
+  document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('attendanceChart').getContext('2d');
+    
+    // Create gradient for the line
+    let gradient = ctx.createLinearGradient(0, 0, 0, 400);
+    gradient.addColorStop(0, 'rgba(59, 130, 246, 0.2)');
+    gradient.addColorStop(1, 'rgba(59, 130, 246, 0)');
+    
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: ['Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May'],
+        datasets: [{
+          label: 'Attendance %',
+          data: [72, 85, 80, 68, 86.67, 75],
+          borderColor: '#3b82f6',
+          backgroundColor: gradient,
+          borderWidth: 2,
+          pointBackgroundColor: '#3b82f6',
+          pointBorderColor: '#fff',
+          pointBorderWidth: 2,
+          pointRadius: 4,
+          pointHoverRadius: 6,
+          fill: true,
+          tension: 0.3
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: 'white',
+            titleColor: '#0f172a',
+            bodyColor: '#3b82f6',
+            bodyFont: { weight: 'bold', size: 14 },
+            borderColor: '#e2e8f0',
+            borderWidth: 1,
+            padding: 10,
+            displayColors: false,
+            callbacks: {
+              title: function(context) { return context[0].label; },
+              label: function(context) { return context.raw + '%'; }
+            }
+          }
+        },
+        scales: {
+          y: {
+            min: 0,
+            max: 100,
+            ticks: {
+              stepSize: 25,
+              callback: function(value) { return value + '%'; },
+              color: '#94a3b8',
+              font: { size: 11 }
+            },
+            grid: {
+              color: '#f1f5f9',
+              drawBorder: false,
+            },
+            border: { display: false }
+          },
+          x: {
+            grid: { display: false, drawBorder: false },
+            ticks: {
+              color: '#94a3b8',
+              font: { size: 12 }
+            },
+            border: { display: false }
+          }
+        }
+      }
+    });
+  });
+</script>
+{% endblock %}

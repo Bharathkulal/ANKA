@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+  <h2>Notices</h2>
+  <ul>
+    {% for n in notices %}
+      <li>
+        <strong>{{ n.title }}</strong>
+        <div class="muted">{{ n.posted_at|date:'M d, Y' }}</div>
+        <p>{{ n.content }}</p>
+      </li>
+    {% empty %}
+      <li>No notices</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

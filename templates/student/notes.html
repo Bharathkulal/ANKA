@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+  <h2>Notes</h2>
+  <ul class="notes-list">
+    {% for n in notes %}
+      <li>
+        <div class="note-meta">
+          <div>
+            <strong>{{ n.subject }}</strong>
+            <div class="muted">Uploaded: {{ n.uploaded_at|date:'M d, Y' }}</div>
+          </div>
+          <a class="btn-download" href="{{ n.file.url }}" download>Download</a>
+        </div>
+      </li>
+    {% empty %}
+      <li>No notes found</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

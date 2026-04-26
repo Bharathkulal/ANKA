@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Principal Dashboard</h2>
+<div class="cards">
+  <div class="card"><h4>Students</h4><div class="stat">{{ total_students }}</div></div>
+</div>
+
+<h3>Attendance Trend</h3>
+<canvas id="attendanceChart" width="600" height="200"></canvas>
+
+<h3>Marks Distribution</h3>
+<canvas id="marksChart" width="600" height="200"></canvas>
+
+<script>
+fetch('/api/attendance/').then(r=>r.json()).then(data=>{
+  const ctx = document.getElementById('attendanceChart').getContext('2d');
+  new Chart(ctx, {type:'line', data:{labels:[], datasets:[]}});
+});
+</script>
+
+{% endblock %}

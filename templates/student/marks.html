@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+  <h2>Marks</h2>
+  <table class="table">
+    <thead><tr><th>Subject</th><th>Internal</th><th>External</th><th>Total</th></tr></thead>
+    <tbody>
+      {% for m in marks %}
+        <tr>
+          <td>{{ m.subject }}</td>
+          <td>{{ m.internal }}</td>
+          <td>{{ m.external }}</td>
+          <td>{{ m.total }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4">No marks available</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

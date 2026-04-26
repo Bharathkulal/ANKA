@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Lecturer Dashboard</h2>
+<section>
+  <h3>Upload Notes</h3>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <label>Subject</label>
+    <input type="text" name="subject">
+    <label>File</label>
+    <input type="file" name="file" required>
+    <button type="submit" class="btn">Upload</button>
+  </form>
+</section>
+
+<h3>Recent Notes</h3>
+<ul>
+  {% for n in notes %}
+    <li>{{ n.subject }} — <a href="{{ n.file.url }}" download>Download</a></li>
+  {% empty %}
+    <li>No notes</li>
+  {% endfor %}
+</ul>
+
+{% endblock %}
