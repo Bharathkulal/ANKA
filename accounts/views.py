@@ -36,6 +36,11 @@ def login_view(request):
         rollnumber = request.POST.get('rollnumber')
         password = request.POST.get('password')
         logger.debug('Login attempt for roll=%s, password_present=%s', rollnumber, bool(password))
+        # Development debug trace: prints appear in the runserver console
+        try:
+            print(f"LOGIN_DEBUG: POST received - roll={rollnumber!r}, password_present={bool(password)}")
+        except Exception:
+            pass
 
         # Try student auth by roll number + DOB (password field used for DOB)
         dob = _parse_dob(password)
@@ -49,6 +54,14 @@ def login_view(request):
             except Exception:
                 student_exists = False
                 logger.exception('Error checking student existence for roll %s', rollnumber)
+                try:
+                    print(f"LOGIN_DEBUG: error checking student existence for roll {rollnumber}")
+                except Exception:
+                    pass
+            try:
+                print(f"LOGIN_DEBUG: student_exists={student_exists}, dob_parsed={bool(dob)}")
+            except Exception:
+                pass
             if student_exists and not dob:
                 logger.info('DOB parse failed for roll %s; informing user', rollnumber)
                 return render(request, 'accounts/login.html', {'error': 'Invalid DOB format. Use DD-MM-YYYY or YYYY-MM-DD.'})
@@ -58,6 +71,10 @@ def login_view(request):
                 student = Student.objects.filter(roll_number=str(rollnumber), dob=dob).first()
             except Exception:
                 student = None
+            try:
+                print(f"LOGIN_DEBUG: student lookup result: {bool(student)}")
+            except Exception:
+                pass
 
             if student:
                 user = student.user
@@ -66,8 +83,12 @@ def login_view(request):
                     user, created = User.objects.get_or_create(email=email, defaults={'name': student.name or str(rollnumber), 'role': 'student'})
                     student.user = user
                     student.save()
-                user.backend = 'django.contrib.auth.backends.ModelBackend'
+                user.backend = 'accounts.backends.DjongoModelBackend'
                 login(request, user)
+                try:
+                    print(f"LOGIN_DEBUG: student auth success, logged in user {user.email}")
+                except Exception:
+                    pass
                 return redirect('student:dashboard')
 
             # If student not found, create a minimal record on-the-fly for convenience
@@ -82,8 +103,12 @@ def login_view(request):
                         Student.objects.create(user=user, roll_number=str(rollnumber), name=user.name, dob=dob)
                     except Exception:
                         logger.exception('Failed to create Student record for user %s', email)
-                user.backend = 'django.contrib.auth.backends.ModelBackend'
+                user.backend = 'accounts.backends.DjongoModelBackend'
                 login(request, user)
+                try:
+                    print(f"LOGIN_DEBUG: created fallback user and logged in {user.email}")
+                except Exception:
+                    pass
                 return redirect('student:dashboard')
             except Exception:
                 logger.exception('Failed to create or login user for roll %s', rollnumber)
@@ -92,6 +117,10 @@ def login_view(request):
         user = authenticate(request, username=rollnumber, password=password)
         if user:
             login(request, user)
+            try:
+                print(f"LOGIN_DEBUG: fallback authenticate succeeded for user {user.email}")
+            except Exception:
+                pass
             if user.role == 'student':
                 return redirect('student:dashboard')
             if user.role == 'lecturer':
@@ -108,6 +137,10 @@ def login_view(request):
             except Exception:
                 pass
             logger.info('Authentication failed for identifier: %s', rollnumber)
+            try:
+                print(f"LOGIN_DEBUG: authentication failed for identifier: {rollnumber}")
+            except Exception:
+                pass
             return render(request, 'accounts/login.html', {
                 'error': 'Invalid credentials. If you use Roll Number + DOB, ensure DOB is in DD-MM-YYYY or YYYY-MM-DD format.'
             })
@@ -142,6 +175,26 @@ def csrf_debug(request):
     except Exception:
         pass
     return resp
+
+
+def debug_user(request):
+    """Temporary debug endpoint to inspect request.user and session keys.
+
+    Only intended for local development.
+    """
+    user_pk = getattr(request.user, 'pk', None)
+    try:
+        user_pk = str(user_pk) if user_pk is not None else None
+    except Exception:
+        user_pk = None
+
+    data = {
+        'is_authenticated': getattr(request.user, 'is_authenticated', False),
+        'user_pk': user_pk,
+        'user_role': getattr(request.user, 'role', None),
+        'session_keys': list(request.session.keys()),
+    }
+    return JsonResponse(data)
 
 
 @login_required

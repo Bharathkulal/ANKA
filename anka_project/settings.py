@@ -86,3 +86,18 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 AUTH_USER_MODEL = 'accounts.User'
 
 LOGIN_URL = '/login/'
+
+# Use PickleSerializer for sessions in development when using Djongo/MongoDB.
+# This preserves non-JSON types (like ObjectId) in session data so Django's
+# authentication can load the user by primary key correctly. Do NOT enable
+# this in untrusted production environments without understanding the risks.
+SESSION_SERIALIZER = 'django.contrib.sessions.serializers.PickleSerializer'
+
+# Use a custom authentication backend that can convert 24-char hex session IDs
+# back to MongoDB ObjectId so the user can be loaded when the session stores
+# the PK as a string (common when using djongo). The default backend is kept
+# as a fallback.
+AUTHENTICATION_BACKENDS = [
+    'accounts.backends.DjongoModelBackend',
+    'django.contrib.auth.backends.ModelBackend',
+]

@@ -107,7 +107,7 @@
             </div>
           {% endif %}
 
-          <form method="post" class="login-form" id="studentLoginForm">
+          <form method="post" action="{% url 'accounts:login' %}" class="login-form" id="studentLoginForm">
             {% csrf_token %}
 
             <div class="input-group">
@@ -225,8 +225,15 @@
 
           if (progress >= 100) {
             clearInterval(interval);
+            try { clearTimeout(fallbackTimer); } catch (e) { /* ignore */ }
           }
         }, 120);
+        // Fallback: if page hasn't navigated after 12s, hide loader and show error
+        const fallbackTimer = setTimeout(() => {
+          clearInterval(interval);
+          if (loadingScreen) loadingScreen.classList.remove('active');
+          showClientError('Login taking too long or failed. Check credentials and try again.');
+        }, 12000);
       });
     </script>
   </body>
