@@ -4,10 +4,11 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>ANKA - Smart Academic Tracking</title>
+    <title>ANKA - Smart Academic System</title>
+    <meta name="description" content="ANKA Smart Academic Tracking System - Your academic dashboard for attendance, assignments, and more.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -19,61 +20,46 @@
           <div class="brand-icon"><i class="ph-fill ph-graduation-cap"></i></div>
           <div class="brand-text">
             <span class="anka">ANKA</span>
-            <span class="sys">Attendance System</span>
+            <span class="sys">Smart Academic System</span>
           </div>
         </div>
-        
+
         <div class="sidebar-scrollable">
           {% if user.is_authenticated and user.role == 'student' %}
           <div class="sidebar-profile">
             <img src="https://i.pravatar.cc/150?u={{ user.id|default:1 }}" alt="{{ user.name }}" class="sp-avatar">
             <div class="sp-info">
-              <div class="sp-name">{{ user.name|default:"Bharath S" }}</div>
+              <div class="sp-name">{{ user.name|default:"Bharath Kulal" }}</div>
               <div class="sp-roll">1BM22CS001</div>
               <div class="sp-sem">5th Semester</div>
               <div class="sp-branch">B.E CSE</div>
             </div>
           </div>
           {% endif %}
-          
+
           <nav>
             {% if user.is_authenticated %}
               {% if user.role == 'student' %}
                 <a href="{% url 'student:dashboard' %}" class="{% if request.path == '/student/' %}active{% endif %}">
-                  <i class="ph-fill ph-house"></i> Home
+                  <i class="ph-fill ph-squares-four"></i> Dashboard
                 </a>
                 <a href="{% url 'student:attendance' %}" class="{% if 'attendance' in request.path %}active{% endif %}">
-                  <i class="ph ph-check-square-offset"></i> Attendance
+                  <i class="ph ph-calendar-check"></i> Attendance
                 </a>
                 <a href="#">
-                  <i class="ph ph-check-circle"></i> Mark Attendance
+                  <i class="ph ph-clipboard-text"></i> Assignments
                 </a>
                 <a href="#">
-                  <i class="ph ph-calendar-blank"></i> Calendar
+                  <i class="ph ph-books"></i> Subjects
                 </a>
                 <a href="{% url 'student:notices' %}" class="{% if 'notices' in request.path %}active{% endif %}">
-                  <i class="ph ph-bell-ringing"></i> Notices
-                </a>
-                <a href="#">
-                  <i class="ph ph-medal"></i> Curricular Activities
-                </a>
-                <a href="#">
-                  <i class="ph ph-file-text"></i> Assignments
+                  <i class="ph ph-bell-ringing"></i> Notifications
                 </a>
                 <a href="{% url 'student:marks' %}" class="{% if 'marks' in request.path %}active{% endif %}">
                   <i class="ph ph-exam"></i> Examinations
                 </a>
                 <a href="#">
-                  <i class="ph ph-paper-plane-tilt"></i> Leave Request
-                </a>
-                <a href="#">
-                  <i class="ph ph-chart-bar"></i> Reports
-                </a>
-                <a href="#">
                   <i class="ph ph-user"></i> Profile
-                </a>
-                <a href="#">
-                  <i class="ph ph-gear"></i> Settings
                 </a>
                 <a href="{% url 'accounts:logout' %}">
                   <i class="ph ph-sign-out"></i> Logout
@@ -99,7 +85,7 @@
             {% endif %}
           </nav>
         </div>
-        
+
         {% if user.is_authenticated and user.role == 'student' %}
         <div class="sidebar-help">
           <a href="#">
@@ -113,23 +99,28 @@
         </div>
         {% endif %}
       </aside>
+
       <main class="main">
         <header class="topbar">
           <div class="topbar-inner">
             <div class="left">
               <button class="menu-btn" aria-label="Toggle menu"><i class="ph ph-list"></i></button>
+              <div class="topbar-search">
+                <i class="ph ph-magnifying-glass"></i>
+                <input type="text" placeholder="Search courses, assignments..." id="globalSearch">
+              </div>
             </div>
             <div class="right">
               <button class="icon-btn bell" aria-label="Notifications">
                 <i class="ph ph-bell"></i>
-                <span class="badge">2</span>
+                <span class="badge">3</span>
               </button>
               {% if user.is_authenticated %}
                 <div class="profile">
                   <div class="avatar-initials">
                     <img src="https://i.pravatar.cc/150?u={{ user.id|default:1 }}" alt="{{ user.name }}" class="avatar-img">
                   </div>
-                  <span class="username">{{ user.name }} <i class="ph ph-caret-down"></i></span>
+                  <span class="username">{{ user.name|default:"Bharath Kulal" }} <i class="ph ph-caret-down"></i></span>
                 </div>
               {% endif %}
             </div>
@@ -147,18 +138,18 @@
         <span class="label">Home</span>
       </a>
       <a href="/student/attendance/" class="bn {% if 'attendance' in request.path %}active{% endif %}">
-        <span class="icon"><i class="ph ph-clock-counter-clockwise"></i></span>
+        <span class="icon"><i class="ph ph-calendar-check"></i></span>
         <span class="label">Attendance</span>
       </a>
       <a href="/student/marks/" class="bn {% if 'marks' in request.path %}active{% endif %}">
-        <span class="icon"><i class="ph ph-chart-bar"></i></span>
+        <span class="icon"><i class="ph ph-exam"></i></span>
         <span class="label">Marks</span>
       </a>
       <a href="/student/notes/" class="bn {% if 'notes' in request.path %}active{% endif %}">
         <span class="icon"><i class="ph ph-file-text"></i></span>
         <span class="label">Notes</span>
       </a>
-      <a href="{% url 'accounts:logout' %}" class="bn">
+      <a href="#" class="bn">
         <span class="icon"><i class="ph ph-user"></i></span>
         <span class="label">Profile</span>
       </a>
