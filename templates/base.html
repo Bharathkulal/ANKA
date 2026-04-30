@@ -10,10 +10,17 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/anka-ui.css' %}">
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   </head>
   <body>
+    <div id="loadingOverlay" class="loading-overlay" aria-hidden="false">
+      <div class="loader">
+        <div class="loader-logo">ANKA</div>
+        <div class="loader-spinner" aria-hidden="true"></div>
+      </div>
+    </div>
     <div class="app">
       <aside class="sidebar">
         <div class="brand-header">
@@ -115,6 +122,9 @@
                 <i class="ph ph-bell"></i>
                 <span class="badge">3</span>
               </button>
+              <button id="themeToggle" class="icon-btn" aria-label="Toggle theme" title="Toggle light / dark">
+                <i class="ph ph-moon"></i>
+              </button>
               {% if user.is_authenticated %}
                 <div class="profile">
                   <div class="avatar-initials">
@@ -155,5 +165,6 @@
       </a>
     </nav>
     <script src="{% static 'js/main.js' %}"></script>
+    <script src="{% static 'js/anka-ui.js' %}"></script>
   </body>
 </html>

@@ -163,14 +163,42 @@
         });
       });
 
-      // Loading screen on form submit
+      // Loading screen on form submit with client-side DOB validation
       const loginForm = document.getElementById('studentLoginForm');
       const loadingScreen = document.getElementById('loadingScreen');
       const progressFill = document.getElementById('loadingProgressFill');
       const statusText = document.getElementById('loadingStatus');
       const statusSub = document.getElementById('loadingStatusSub');
 
+      function showClientError(msg) {
+        let err = document.querySelector('.login-error');
+        if (!err) {
+          err = document.createElement('div');
+          err.className = 'login-error';
+          err.innerHTML = '<i class="ph ph-warning-circle"></i> ' + msg;
+          const container = document.querySelector('.login-form-container');
+          container.insertBefore(err, loginForm);
+        } else {
+          err.innerHTML = '<i class="ph ph-warning-circle"></i> ' + msg;
+          err.style.display = 'block';
+        }
+      }
+
       loginForm.addEventListener('submit', function(e) {
+        const roll = document.getElementById('rollNumberField').value.trim();
+        const pwd = document.getElementById('passwordField').value.trim();
+        const dateLike = /[\-/]/.test(pwd) || /^\d{4}-\d{2}-\d{2}$/.test(pwd);
+        const validDob = /^(?:\d{2}[-\/]\d{2}[-\/]\d{4}|\d{4}-\d{2}-\d{2}|\d{2}[-\/]\d{2}[-\/]\d{2})$/.test(pwd);
+
+        // If the user entered a roll number and the password looks like a date,
+        // validate the DOB format client-side and show a clear error instead of
+        // submitting and falling back to 'Invalid credentials'.
+        if (roll && dateLike && !validDob) {
+          e.preventDefault();
+          showClientError('Invalid DOB format. Use DD-MM-YYYY or YYYY-MM-DD.');
+          return;
+        }
+
         // Show loading screen
         loadingScreen.classList.add('active');
 

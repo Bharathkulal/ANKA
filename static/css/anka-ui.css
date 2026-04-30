@@ -1,0 +1,47 @@
+/* ANKA UI — Enhancements: preloader, theme, AI assistant, glows */
+:root {
+  --anka-accent: #2563eb;
+  --anka-accent-2: #7c3aed;
+  --anka-glass: rgba(255,255,255,0.06);
+}
+
+/* Preloader overlay */
+.loading-overlay {
+  position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(180deg, rgba(6,11,30,0.85), rgba(3,7,28,0.95)); z-index: 9999;
+  transition: opacity 0.5s ease, visibility 0.5s; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.loading-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+.loader { display:flex; flex-direction:column; align-items:center; gap:14px; }
+.loader-logo { font-weight:800; font-size:26px; letter-spacing:2px; background: linear-gradient(90deg,#60a5fa,#a78bfa); -webkit-background-clip:text; background-clip:text; color: transparent; }
+.loader-spinner { width:68px; height:68px; border-radius:50%; border:6px solid rgba(255,255,255,0.05); border-top-color: rgba(255,255,255,0.32); animation: anka-spin 1s linear infinite; }
+@keyframes anka-spin { to { transform: rotate(360deg); } }
+
+/* Glowing active sidebar */
+.sidebar nav a.active {
+  box-shadow: 0 8px 30px rgba(37,99,235,0.18), 0 0 20px rgba(124,58,237,0.06) inset;
+  border-left: 3px solid rgba(99,102,241,0.95);
+}
+
+/* Circular progress tweaks */
+.circular-progress { width: 56px; height: 56px; display:flex; align-items:center; justify-content:center; position:relative; flex-shrink:0; }
+.circular-progress svg { width: 56px; height: 56px; transform: rotate(-90deg); }
+.circular-progress .bg { fill: none; stroke: rgba(15,23,42,0.06); stroke-width: 3.5; }
+.circular-progress .fg { fill: none; stroke: var(--anka-accent); stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 1000; stroke-dashoffset: 1000; transition: stroke-dashoffset 1.2s cubic-bezier(.22,1,.36,1); }
+.circular-progress .pct { position:absolute; font-size:11px; font-weight:700; color:var(--text); }
+
+/* Floating AI Assistant */
+.floating-ai { position: fixed; bottom: 26px; right: 26px; z-index: 60; display:flex; align-items:flex-end; gap:12px; }
+.robot-btn { width:64px; height:64px; border-radius:50%; background: linear-gradient(135deg,var(--anka-accent),var(--anka-accent-2)); border:none; display:flex; align-items:center; justify-content:center; box-shadow: 0 10px 30px rgba(37,99,235,0.18); cursor:pointer; }
+.robot-face { font-size:28px; color:white; }
+.robot-bubble { background: rgba(255,255,255,0.96); color: #051125; border-radius: 14px; padding: 12px 14px; min-width: 260px; box-shadow: 0 12px 40px rgba(2,6,23,0.12); display:none; transform-origin: bottom right; }
+.floating-ai.open .robot-bubble { display:block; animation: fadeInUp 0.28s ease; }
+.robot-bubble .rb-title { font-size:11px; font-weight:700; color:var(--anka-accent); margin-bottom:6px; }
+.robot-bubble .rb-msg { font-size:13px; color:#0f172a; line-height:1.4; margin-bottom:8px; }
+.robot-bubble .rb-actions { display:flex; gap:8px; justify-content:flex-end; }
+
+/* Dark theme overrides (toggle by adding class 'dark' to <html>) */
+html.dark { --bg: #071024; --card: rgba(255,255,255,0.02); --text: #e6eef8; --muted: #94a3b8; --border: rgba(255,255,255,0.04); }
+
+/* Small responsive adjustments */
+@media (max-width: 800px) { .floating-ai { right: 12px; bottom: 12px; } }

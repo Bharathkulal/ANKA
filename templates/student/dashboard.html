@@ -10,7 +10,13 @@
 
 <div class="stats-grid">
   <div class="stat-card">
-    <div class="stat-icon green"><i class="ph ph-calendar-check"></i></div>
+    <div class="circular-progress" data-pct="82.45" aria-label="Overall attendance">
+      <svg viewBox="0 0 36 36" class="circular" role="img" aria-hidden="true">
+        <path class="bg" d="M18 2.0845a15.9155 15.9155 0 1 0 0 31.831 15.9155 15.9155 0 1 0 0-31.831"></path>
+        <path class="fg" d="M18 2.0845a15.9155 15.9155 0 1 0 0 31.831 15.9155 15.9155 0 1 0 0-31.831"></path>
+      </svg>
+      <div class="pct">82%</div>
+    </div>
     <div class="stat-info">
       <div class="stat-label">Overall Attendance</div>
       <div class="stat-value">82.45%</div>
@@ -242,6 +248,17 @@
     </div>
   </div>
   <button class="da-btn">View Details</button>
+</div>
+
+<div class="floating-ai" id="floatingAI" aria-hidden="false">
+  <button class="robot-btn" id="robotBtn" aria-label="AI Assistant">
+    <div class="robot-face">🤖</div>
+  </button>
+  <div class="robot-bubble" id="robotBubble" role="dialog" aria-hidden="true">
+    <div class="rb-title">ANKA Assistant</div>
+    <div class="rb-msg">Welcome Bharath! You have <strong>2 pending assignments</strong>.</div>
+    <div class="rb-actions"><button class="btn-submit" id="viewAssignments">View Assignments</button></div>
+  </div>
 </div>
 
 <script>

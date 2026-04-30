@@ -6,6 +6,8 @@ from datetime import datetime
 from django.middleware.csrf import get_token
 from django.http import JsonResponse, HttpResponseForbidden
 from django.conf import settings
+import logging
+import re
 
 from accounts.models import User
 
@@ -13,6 +15,8 @@ try:
     from student.models import Student
 except Exception:
     Student = None
+
+logger = logging.getLogger(__name__)
 
 
 def _parse_dob(dob_str):
@@ -31,9 +35,24 @@ def login_view(request):
     if request.method == 'POST':
         rollnumber = request.POST.get('rollnumber')
         password = request.POST.get('password')
+        logger.debug('Login attempt for roll=%s, password_present=%s', rollnumber, bool(password))
 
         # Try student auth by roll number + DOB (password field used for DOB)
         dob = _parse_dob(password)
+
+        # If the user typed something that looks like a DOB but parsing failed,
+        # and a student with that roll exists, show a clearer error instead of
+        # silently falling back to standard auth.
+        if password and ('-' in password or '/' in password) and Student is not None and rollnumber:
+            try:
+                student_exists = Student.objects.filter(roll_number=str(rollnumber)).exists()
+            except Exception:
+                student_exists = False
+                logger.exception('Error checking student existence for roll %s', rollnumber)
+            if student_exists and not dob:
+                logger.info('DOB parse failed for roll %s; informing user', rollnumber)
+                return render(request, 'accounts/login.html', {'error': 'Invalid DOB format. Use DD-MM-YYYY or YYYY-MM-DD.'})
+
         if rollnumber and dob and Student is not None:
             try:
                 student = Student.objects.filter(roll_number=str(rollnumber), dob=dob).first()
@@ -51,7 +70,7 @@ def login_view(request):
                 login(request, user)
                 return redirect('student:dashboard')
 
-            # If student not found, create a minimal record on-the-fly for testing convenience
+            # If student not found, create a minimal record on-the-fly for convenience
             try:
                 email = f"{rollnumber}@anka.com"
                 user, created = User.objects.get_or_create(email=email, defaults={'name': f"Student {rollnumber}", 'role': 'student'})
@@ -59,12 +78,15 @@ def login_view(request):
                     user.set_unusable_password()
                     user.save()
                 if Student is not None:
-                    Student.objects.create(user=user, roll_number=str(rollnumber), name=user.name, dob=dob)
+                    try:
+                        Student.objects.create(user=user, roll_number=str(rollnumber), name=user.name, dob=dob)
+                    except Exception:
+                        logger.exception('Failed to create Student record for user %s', email)
                 user.backend = 'django.contrib.auth.backends.ModelBackend'
                 login(request, user)
                 return redirect('student:dashboard')
             except Exception:
-                pass
+                logger.exception('Failed to create or login user for roll %s', rollnumber)
 
         # Fallback: standard authentication (email/password)
         user = authenticate(request, username=rollnumber, password=password)
@@ -85,7 +107,10 @@ def login_view(request):
                 get_token(request)
             except Exception:
                 pass
-            return render(request, 'accounts/login.html', {'error': 'Invalid credentials'})
+            logger.info('Authentication failed for identifier: %s', rollnumber)
+            return render(request, 'accounts/login.html', {
+                'error': 'Invalid credentials. If you use Roll Number + DOB, ensure DOB is in DD-MM-YYYY or YYYY-MM-DD format.'
+            })
     # Ensure a CSRF token cookie is set on GET so the form's token matches
     try:
         get_token(request)
