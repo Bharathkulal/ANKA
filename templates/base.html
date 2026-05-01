@@ -11,6 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <link rel="stylesheet" href="{% static 'css/anka-ui.css' %}">
+    {% block extra_head %}{% endblock %}
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   </head>
@@ -73,15 +74,27 @@
                 </a>
               {% elif user.role == 'lecturer' %}
                 <a href="{% url 'lecturer:dashboard' %}"><i class="ph ph-squares-four"></i> Dashboard</a>
-                <a href="/lecturer/attendance/"><i class="ph ph-calendar-check"></i> Attendance</a>
-                <a href="/lecturer/notes/"><i class="ph ph-file-text"></i> Notes</a>
+                <a href="{% url 'lecturer:attendance' %}"><i class="ph ph-calendar-check"></i> Take Attendance</a>
+                <a href="{% url 'lecturer:students' %}"><i class="ph ph-users-three"></i> Students</a>
+                <a href="{% url 'lecturer:defaulters' %}"><i class="ph ph-warning-circle"></i> Defaulters</a>
+                <a href="/lecturer/reports/"><i class="ph ph-chart-bar"></i> Reports</a>
+                <a href="/lecturer/notifications/"><i class="ph ph-bell"></i> Notifications</a>
+                <a href="/lecturer/settings/"><i class="ph ph-gear"></i> Settings</a>
                 <a href="{% url 'accounts:logout' %}"><i class="ph ph-sign-out"></i> Logout</a>
               {% elif user.role == 'principal' %}
                 <a href="{% url 'principal:dashboard' %}"><i class="ph ph-squares-four"></i> Dashboard</a>
                 <a href="/principal/reports/"><i class="ph ph-chart-line-up"></i> Reports</a>
                 <a href="{% url 'accounts:logout' %}"><i class="ph ph-sign-out"></i> Logout</a>
               {% elif user.role == 'admin' %}
-                <a href="{% url 'adminpanel:dashboard' %}"><i class="ph ph-gear"></i> Admin</a>
+                <a href="{% url 'adminpanel:dashboard' %}" class="{% if request.path == '/adminpanel/' %}active{% endif %}"><i class="ph ph-squares-four"></i> Dashboard</a>
+                <a href="{% url 'adminpanel:students' %}" class="{% if 'adminpanel/students' in request.path %}active{% endif %}"><i class="ph ph-users"></i> Students</a>
+                <a href="{% url 'adminpanel:lecturers' %}" class="{% if 'adminpanel/lecturers' in request.path %}active{% endif %}"><i class="ph ph-chalkboard-teacher"></i> Lecturers</a>
+                <a href="{% url 'adminpanel:classes' %}" class="{% if 'adminpanel/classes' in request.path %}active{% endif %}"><i class="ph ph-door"></i> Classes</a>
+                <a href="{% url 'adminpanel:attendance' %}" class="{% if 'adminpanel/attendance' in request.path %}active{% endif %}"><i class="ph ph-calendar-check"></i> Attendance</a>
+                <a href="{% url 'adminpanel:reports' %}" class="{% if 'adminpanel/reports' in request.path %}active{% endif %}"><i class="ph ph-chart-bar"></i> Reports</a>
+                <a href="{% url 'adminpanel:defaulters' %}" class="{% if 'adminpanel/defaulters' in request.path %}active{% endif %}"><i class="ph ph-warning-circle"></i> Defaulters</a>
+                <a href="{% url 'adminpanel:notifications' %}" class="{% if 'adminpanel/notifications' in request.path %}active{% endif %}"><i class="ph ph-bell"></i> Notifications</a>
+                <a href="{% url 'adminpanel:settings' %}" class="{% if 'adminpanel/settings' in request.path %}active{% endif %}"><i class="ph ph-gear"></i> Settings</a>
                 <a href="/admin/"><i class="ph ph-database"></i> Django Admin</a>
                 <a href="{% url 'accounts:logout' %}"><i class="ph ph-sign-out"></i> Logout</a>
               {% else %}
@@ -166,5 +179,6 @@
     </nav>
     <script src="{% static 'js/main.js' %}"></script>
     <script src="{% static 'js/anka-ui.js' %}"></script>
+    {% block extra_scripts %}{% endblock %}
   </body>
 </html>

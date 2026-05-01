@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'css/lecturer.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">Take Attendance</div>
+    <div class="page-subtitle">Database Systems — Section A — {% now "Y-m-d" %}</div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <button class="btn btn-ghost" id="markAll">Mark All Present</button>
+    <button form="attForm" class="btn btn-primary">Submit Attendance</button>
+  </div>
+</div>
+
+<form id="attForm" method="post">
+  {% csrf_token %}
+  <input type="hidden" name="subject" value="Database Systems">
+  <div class="grid">
+    <div class="col-span-8">
+      <div class="card">
+        <h4>Students List</h4>
+        <table class="table" style="margin-top:12px">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Roll No</th>
+              <th style="width:140px">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for student in students %}
+            <tr>
+              <td>
+                <div class="student-row">
+                  <div class="avatar">{{ student.name|first }}</div>
+                  <div>
+                    <div class="name">{{ student.name }}</div>
+                    <div class="roll">{{ student.user.email|default:student.roll_number }}</div>
+                  </div>
+                </div>
+              </td>
+              <td>{{ student.roll_number }}</td>
+              <td>
+                <label class="switch" data-student="{{ student.id }}">
+                  <input type="checkbox" name="present" value="{{ student.id }}" style="display:none">
+                  <div class="knob"></div>
+                </label>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3">No students found</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="col-span-4">
+      <div class="card">
+        <h4>QR Scan</h4>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:12px">
+          <div style="width:220px;height:220px;border-radius:12px;background:linear-gradient(180deg,rgba(15,23,42,0.02),rgba(15,23,42,0.01));display:flex;align-items:center;justify-content:center;">
+            <i class="ph ph-camera" style="font-size:28px;color:var(--muted)"></i>
+          </div>
+          <div style="color:var(--muted);font-size:13px;text-align:center">Scan student QR code to mark attendance instantly</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:18px">
+        <h4>Tips</h4>
+        <ul style="margin:0;padding-left:16px;color:var(--muted)">
+          <li>Use QR scan for fast marking.</li>
+          <li>Use "Mark All Present" for full classes.</li>
+          <li>Submit once at the end to save records.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</form>
+
+{% endblock %}
+
+{% block extra_scripts %}
+  <script>
+    // wire up switches and "Mark All Present"
+    document.getElementById('markAll')?.addEventListener('click', function(e){
+      e.preventDefault();
+      document.querySelectorAll('input[name="present"]').forEach(function(cb){
+        cb.checked = true;
+        cb.closest('.switch').classList.add('on');
+      });
+    });
+
+    document.querySelectorAll('.switch').forEach(function(sw){
+      sw.addEventListener('click', function(){
+        const cb = sw.querySelector('input[name="present"]');
+        if(!cb) return;
+        cb.checked = !cb.checked;
+        sw.classList.toggle('on', cb.checked);
+      });
+    });
+  </script>
+{% endblock %}

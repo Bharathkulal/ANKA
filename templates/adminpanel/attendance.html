@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">Attendance Records</div>
+    <div class="page-subtitle">View and edit attendance</div>
+  </div>
+  <div>
+    <input class="input" type="date">
+    <select class="select"><option>All Classes</option></select>
+  </div>
+</div>
+
+<div class="card">
+  <table class="table">
+    <thead><tr><th>Date</th><th>Student</th><th>Roll</th><th>Subject</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for r in records %}
+      <tr>
+        <td>{{ r.date }}</td>
+        <td>{{ r.student }}</td>
+        <td>-</td>
+        <td>{{ r.subject }}</td>
+        <td>{{ r.status }}</td>
+        <td><button class="btn btn-ghost">Edit</button></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6">No records</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% block extra_scripts %}
+  <script src="{% static 'js/admin.js' %}"></script>
+{% endblock %}
+
+{% endblock %}

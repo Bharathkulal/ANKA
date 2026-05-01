@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">Lecturers</div>
+    <div class="page-subtitle">Manage lecturers and assignments</div>
+  </div>
+  <div>
+    <button class="btn btn-primary" data-open-modal="addLecturerModal">Add Lecturer</button>
+  </div>
+</div>
+
+<div class="card">
+  <table class="table">
+    <thead><tr><th>Profile</th><th>Name</th><th>Email</th><th>Subject</th><th></th></tr></thead>
+    <tbody>
+      {% for l in lecturers %}
+      <tr>
+        <td><div class="avatar-sm">{{ l.name|first }}</div></td>
+        <td>{{ l.name }}</td>
+        <td>{{ l.email }}</td>
+        <td>Database Systems</td>
+        <td style="text-align:right"><button class="btn btn-ghost">Edit</button></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5">No lecturers found</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Add Lecturer Modal -->
+<div id="modalBackdrop" class="modal-backdrop">
+  <div id="addLecturerModal" class="modal">
+    <h3>Add Lecturer</h3>
+    <form id="addLecturerForm">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">
+        <input class="input" name="name" placeholder="Full name" required>
+        <input class="input" name="email" placeholder="Email" required>
+      </div>
+      <div style="margin-top:12px;text-align:right">
+        <button type="button" class="btn btn-ghost" data-close-modal>Cancel</button>
+        <button type="submit" class="btn btn-primary">Create</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% block extra_scripts %}
+  <script src="{% static 'js/admin.js' %}"></script>
+  <script>
+    document.getElementById('modalBackdrop').style.display = 'none';
+    document.getElementById('addLecturerForm').addEventListener('submit', function(e){
+      e.preventDefault(); if(!ANKA_ADMIN.validateForm(this)) return; ANKA_ADMIN.closeModal(); alert('Lecturer added (dummy)');
+    });
+  </script>
+{% endblock %}
+
+{% endblock %}

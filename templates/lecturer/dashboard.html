@@ -1,25 +1,166 @@
 {% extends 'base.html' %}
+{% load static %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'css/lecturer.css' %}">
+{% endblock %}
+
 {% block content %}
-<h2>Lecturer Dashboard</h2>
-<section>
-  <h3>Upload Notes</h3>
-  <form method="post" enctype="multipart/form-data">
-    {% csrf_token %}
-    <label>Subject</label>
-    <input type="text" name="subject">
-    <label>File</label>
-    <input type="file" name="file" required>
-    <button type="submit" class="btn">Upload</button>
-  </form>
-</section>
+<div class="page-header">
+  <div>
+    <div class="page-title">Lecturer Dashboard</div>
+    <div class="page-subtitle">Overview — quick insights and actions for today</div>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center">
+    <a href="{% url 'lecturer:dashboard' %}" class="btn btn-ghost">Refresh</a>
+    <a href="/lecturer/attendance/" class="btn btn-primary">Take Attendance</a>
+  </div>
+</div>
 
-<h3>Recent Notes</h3>
-<ul>
-  {% for n in notes %}
-    <li>{{ n.subject }} — <a href="{{ n.file.url }}" download>Download</a></li>
-  {% empty %}
-    <li>No notes</li>
-  {% endfor %}
-</ul>
+<div class="stats-row">
+  <div class="card stat-card">
+    <div class="stat-icon"><i class="ph ph-chalkboard"></i></div>
+    <div class="stat-meta">
+      <div class="label">Classes Today</div>
+      <div class="value">3</div>
+      <div class="delta">Next: 10:00 AM</div>
+    </div>
+  </div>
 
+  <div class="card stat-card">
+    <div class="stat-icon"><i class="ph ph-users-three"></i></div>
+    <div class="stat-meta">
+      <div class="label">Total Students</div>
+      <div class="value">248</div>
+      <div class="delta">Avg class size: 62</div>
+    </div>
+  </div>
+
+  <div class="card stat-card">
+    <div class="stat-icon"><i class="ph ph-chart-line-up"></i></div>
+    <div class="stat-meta">
+      <div class="label">Avg Attendance %</div>
+      <div class="value">84%</div>
+      <div class="delta">+2% this week</div>
+    </div>
+  </div>
+
+  <div class="card stat-card defaulters">
+    <div class="stat-icon"><i class="ph ph-warning-circle"></i></div>
+    <div class="stat-meta">
+      <div class="label">Defaulters</div>
+      <div class="value">18</div>
+      <div class="delta">Below 75%</div>
+    </div>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="col-span-8">
+    <div class="card chart-card">
+      <h4>Attendance Trend</h4>
+      <canvas id="attendanceChart" aria-label="Attendance trend chart"></canvas>
+      <div style="height:12px"></div>
+      <div style="display:flex;gap:10px;color:var(--muted);font-size:13px">
+        <div><span style="display:inline-block;width:10px;height:10px;background:var(--primary);border-radius:2px;margin-right:8px"></span> Present</div>
+        <div><span style="display:inline-block;width:10px;height:10px;background:var(--warning);border-radius:2px;margin-right:8px"></span> Absent</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <h4>Quick Take Attendance</h4>
+      <div style="display:flex;align-items:center;gap:12px;margin-top:12px">
+        <div style="flex:1">
+          <div style="display:flex;gap:12px;align-items:center">
+            <div style="flex:1">
+              <div style="font-weight:600">Subject: Database Systems</div>
+              <div style="color:var(--muted);font-size:13px">Section: A — 10:00 AM</div>
+            </div>
+            <div>
+              <a href="/lecturer/attendance/" class="btn btn-primary">Open Attendance</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-span-4">
+    <div class="card">
+      <h4>Recent Activity</h4>
+      <div class="timeline" style="margin-top:12px">
+        <div class="item">
+          <div class="bullet"></div>
+          <div class="meta">
+            <div style="font-weight:600">Attendance submitted</div>
+            <div class="time">Today — 09:10 AM</div>
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="bullet" style="background:var(--success)"></div>
+          <div class="meta">
+            <div style="font-weight:600">Notes uploaded</div>
+            <div class="time">Yesterday — 06:22 PM</div>
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="bullet" style="background:var(--danger)"></div>
+          <div class="meta">
+            <div style="font-weight:600">3 defaulters reached 70%</div>
+            <div class="time">2 days ago</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <h4>Recent Notes</h4>
+      <ul style="margin:0;padding:0;list-style:none">
+        {% for n in notes %}
+          <li style="padding:10px 0;border-top:1px dashed rgba(15,23,42,0.03);display:flex;justify-content:space-between;align-items:center">
+            <div style="font-weight:600">{{ n.subject }}</div>
+            <div><a href="{{ n.file.url }}" class="btn btn-ghost">Download</a></div>
+          </li>
+        {% empty %}
+          <li style="padding:10px 0;color:var(--muted)">No notes uploaded yet</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+  <script src="https://unpkg.com/feather-icons"></script>
+  <script>
+    // Demo Chart.js setup — replace with real data from backend
+    (function(){
+      const ctx = document.getElementById('attendanceChart');
+      if(!ctx) return;
+      const chart = new Chart(ctx.getContext('2d'), {
+        type: 'line',
+        data: {
+          labels: ['Mon','Tue','Wed','Thu','Fri','Sat'],
+          datasets: [
+            { label: 'Present %', data: [78,82,81,85,88,84], borderColor: getComputedStyle(document.documentElement).getPropertyValue('--primary') || '#4F46E5', backgroundColor: 'rgba(79,70,229,0.08)', tension:0.3, fill:true },
+            { label: 'Absent %', data: [22,18,19,15,12,16], borderColor: getComputedStyle(document.documentElement).getPropertyValue('--warning') || '#F59E0B', backgroundColor: 'rgba(245,158,11,0.06)', tension:0.3, fill:true }
+          ]
+        },
+        options: {
+          plugins:{legend:{display:false}},
+          scales:{y:{beginAtZero:true,grid:{display:false}},x:{grid:{display:false}}}
+        }
+      });
+    })();
+
+    // Simple toggle helper for demo
+    document.addEventListener('click', function(e){
+      const t = e.target.closest('.switch');
+      if(!t) return;
+      t.classList.toggle('on');
+    });
+  </script>
 {% endblock %}

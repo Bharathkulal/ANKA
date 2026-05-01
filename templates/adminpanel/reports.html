@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">Reports</div>
+    <div class="page-subtitle">Generate attendance reports and exports</div>
+  </div>
+  <div>
+    <button class="btn btn-ghost">Download PDF</button>
+    <button class="btn btn-ghost">Export Excel</button>
+  </div>
+</div>
+
+<div class="card">
+  <div style="display:flex;gap:18px">
+    <div style="flex:1">
+      <h4>Subject-wise Attendance</h4>
+      <canvas id="reportsBar" style="height:260px"></canvas>
+    </div>
+    <div style="width:340px">
+      <h4>Attendance Distribution</h4>
+      <canvas id="reportsPie" style="height:260px"></canvas>
+    </div>
+  </div>
+</div>
+
+{% block extra_scripts %}
+  <script src="{% static 'js/admin.js' %}"></script>
+{% endblock %}
+
+{% endblock %}

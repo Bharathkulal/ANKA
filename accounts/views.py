@@ -32,6 +32,15 @@ def _parse_dob(dob_str):
 
 
 def login_view(request):
+    # detect a 'next' URL (login redirect) and provide a role hint to the template
+    next_url = request.GET.get('next') or request.POST.get('next') or ''
+    role_hint = None
+    try:
+        if isinstance(next_url, str) and '/lecturer' in next_url:
+            role_hint = 'lecturer'
+    except Exception:
+        role_hint = None
+
     if request.method == 'POST':
         rollnumber = request.POST.get('rollnumber')
         password = request.POST.get('password')
@@ -64,7 +73,11 @@ def login_view(request):
                 pass
             if student_exists and not dob:
                 logger.info('DOB parse failed for roll %s; informing user', rollnumber)
-                return render(request, 'accounts/login.html', {'error': 'Invalid DOB format. Use DD-MM-YYYY or YYYY-MM-DD.'})
+                return render(request, 'accounts/login.html', {
+                    'error': 'Invalid DOB format. Use DD-MM-YYYY or YYYY-MM-DD.',
+                    'role_hint': role_hint,
+                    'next': next_url
+                })
 
         if rollnumber and dob and Student is not None:
             try:
@@ -142,14 +155,16 @@ def login_view(request):
             except Exception:
                 pass
             return render(request, 'accounts/login.html', {
-                'error': 'Invalid credentials. If you use Roll Number + DOB, ensure DOB is in DD-MM-YYYY or YYYY-MM-DD format.'
+                'error': 'Invalid credentials. If you use Roll Number + DOB, ensure DOB is in DD-MM-YYYY or YYYY-MM-DD format.',
+                'role_hint': role_hint,
+                'next': next_url
             })
     # Ensure a CSRF token cookie is set on GET so the form's token matches
     try:
         get_token(request)
     except Exception:
         pass
-    return render(request, 'accounts/login.html')
+    return render(request, 'accounts/login.html', {'role_hint': role_hint, 'next': next_url})
 
 
 def csrf_debug(request):

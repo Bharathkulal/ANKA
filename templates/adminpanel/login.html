@@ -1,0 +1,44 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ANKA Admin Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+  </head>
+  <body style="background:linear-gradient(180deg,#f8fafc,#f1f5f9);">
+    <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:40px">
+      <div style="max-width:920px;width:100%;display:grid;grid-template-columns:1fr 420px;gap:40px;align-items:center">
+        <div style="background:linear-gradient(180deg,#eef2ff,#eefcff);border-radius:16px;padding:28px;box-shadow:0 20px 60px rgba(2,6,23,0.06)">
+          <h1 style="font-size:34px;margin:0;color:var(--primary,#4F46E5)">ANKA</h1>
+          <p style="color:#374151;margin-top:8px">Admin Panel — Smart Academic System</p>
+          <img src="{% static 'images/login-illustration.png' %}" alt="illustration" style="width:100%;margin-top:20px;border-radius:10px">
+        </div>
+        <div style="background:white;padding:28px;border-radius:12px;box-shadow:0 14px 40px rgba(2,6,23,0.08)">
+          <h2 style="margin:0 0 6px 0">Admin Login</h2>
+          <p style="color:var(--muted)">Sign in to access the admin dashboard</p>
+          {% if error %}
+            <div style="background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.12);padding:10px;border-radius:8px;margin-top:12px;color:var(--danger)">{{ error }}</div>
+          {% endif %}
+
+          <form method="post" style="margin-top:16px">
+            {% csrf_token %}
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <input class="input" name="email" placeholder="Admin email" required>
+              <input class="input" name="password" placeholder="Password" type="password" required>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <label style="display:flex;gap:8px;align-items:center"><input type="checkbox"> Remember me</label>
+                <a href="#" style="color:var(--primary)">Forgot?</a>
+              </div>
+              <div style="text-align:right">
+                <button class="btn btn-primary" type="submit">Sign in</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

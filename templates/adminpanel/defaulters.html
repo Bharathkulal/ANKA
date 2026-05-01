@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">Defaulters</div>
+    <div class="page-subtitle">Students below 75% attendance</div>
+  </div>
+  <div>
+    <button class="btn btn-danger">Send Bulk Warning</button>
+  </div>
+</div>
+
+<div class="card">
+  <div style="display:flex;flex-direction:column;gap:12px">
+    {% for d in defaulters %}
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center">
+        <div style="display:flex;gap:12px;align-items:center">
+          <div class="avatar-sm">{{ d.name|first }}</div>
+          <div>
+            <div style="font-weight:700">{{ d.name }}</div>
+            <div style="color:var(--muted);font-size:13px">{{ d.roll }}</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center">
+          <div style="min-width:92px;text-align:right">
+            <div style="font-weight:700;color:var(--danger)">{{ d.percent }}%</div>
+            <div style="color:var(--muted);font-size:12px">Attendance</div>
+          </div>
+          <div>
+            <button class="btn btn-danger">Send Warning</button>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="card">No defaulters found. Great job!</div>
+    {% endfor %}
+  </div>
+</div>
+
+{% block extra_scripts %}
+  <script src="{% static 'js/admin.js' %}"></script>
+{% endblock %}
+
+{% endblock %}

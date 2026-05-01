@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'css/lecturer.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">Defaulters</div>
+    <div class="page-subtitle">Students with attendance below 75% — take action</div>
+  </div>
+  <div>
+    <a href="#" class="btn btn-danger-outline">Send Bulk Warning</a>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="col-span-8">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      {% for d in defaulters %}
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center">
+        <div style="display:flex;gap:12px;align-items:center">
+          <div class="avatar">{{ d.name|first }}</div>
+          <div>
+            <div style="font-weight:700">{{ d.name }}</div>
+            <div style="color:var(--muted);font-size:13px">{{ d.roll }}</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center">
+          <div style="min-width:92px;text-align:right">
+            <div style="font-weight:700">{{ d.percent }}%</div>
+            <div style="color:var(--muted);font-size:12px">Attendance</div>
+          </div>
+          <div>
+            <button class="btn btn-danger-outline">Send Warning</button>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+        <div class="card">No defaulters found. Great job!</div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-span-4">
+    <div class="card">
+      <h4>Warning Template</h4>
+      <p style="color:var(--muted);font-size:13px">Quickly customize the warning message before sending to defaulters.</p>
+      <textarea class="input" style="height:120px;margin-top:12px" placeholder="Write message..."></textarea>
+      <div style="margin-top:12px;text-align:right">
+        <button class="btn btn-primary">Send Now</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

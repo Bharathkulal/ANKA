@@ -4,8 +4,8 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>ANKA - Smart Academic System | Student Login</title>
-    <meta name="description" content="Student login portal for ANKA Smart Academic System. Access attendance, assignments, and more.">
+    <title>ANKA - Smart Academic System | {% if role_hint == 'lecturer' %}Lecturer Login{% else %}Student Login{% endif %}</title>
+    <meta name="description" content="ANKA Smart Academic System login portal. Access attendance, assignments, and more.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -45,7 +45,7 @@
       <div class="loading-text-container">
         <div class="loading-brand">ANKA</div>
         <div class="loading-brand-sub">Smart Academic System</div>
-        <div class="loading-status" id="loadingStatus">Verifying Student Credentials...</div>
+        <div class="loading-status" id="loadingStatus">Verifying {% if role_hint == 'lecturer' %}Lecturer{% else %}Student{% endif %} Credentials...</div>
         <div class="loading-status-sub" id="loadingStatusSub">Please wait a moment</div>
       </div>
 
@@ -97,7 +97,7 @@
             </div>
           </div>
 
-          <h2 class="login-title">Student Login</h2>
+          <h2 class="login-title">{% if role_hint == 'lecturer' %}Lecturer Login{% else %}Student Login{% endif %}</h2>
           <p class="login-subtitle">Welcome back! Please login to continue</p>
 
           {% if error %}
@@ -109,15 +109,16 @@
 
           <form method="post" action="{% url 'accounts:login' %}" class="login-form" id="studentLoginForm">
             {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next }}">
 
             <div class="input-group">
               <div class="input-icon"><i class="ph ph-user"></i></div>
-              <input type="text" name="rollnumber" id="rollNumberField" placeholder="Roll Number" required autocomplete="username">
+              <input type="text" name="rollnumber" id="rollNumberField" placeholder="{% if role_hint == 'lecturer' %}Email{% else %}Roll Number{% endif %}" required autocomplete="username">
             </div>
 
             <div class="input-group">
               <div class="input-icon"><i class="ph-fill ph-lock"></i></div>
-              <input type="password" name="password" id="passwordField" placeholder="Date of Birth (DD-MM-YYYY)" required autocomplete="current-password">
+              <input type="password" name="password" id="passwordField" placeholder="{% if role_hint == 'lecturer' %}Password{% else %}Date of Birth (DD-MM-YYYY){% endif %}" required autocomplete="current-password">
               <button type="button" class="toggle-password" id="togglePassword" aria-label="Toggle password visibility">
                 <i class="ph ph-eye"></i>
               </button>
@@ -205,7 +206,7 @@
         // Animate progress bar & status text
         let progress = 0;
         const messages = [
-          { at: 0, text: 'Verifying Student Credentials...', sub: 'Checking roll number & DOB' },
+          { at: 0, text: 'Verifying {% if role_hint == 'lecturer' %}Lecturer{% else %}Student{% endif %} Credentials...', sub: '{% if role_hint == 'lecturer' %}Checking email & password{% else %}Checking roll number & DOB{% endif %}' },
           { at: 35, text: 'Authenticating...', sub: 'Validating your identity' },
           { at: 65, text: 'Preparing your dashboard...', sub: 'Loading academic data' },
           { at: 90, text: 'Almost ready!', sub: 'Finalizing setup' },
